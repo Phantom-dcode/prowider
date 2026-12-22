@@ -1,25 +1,25 @@
 # 🚀 Prowider – Lead Generation & Automatic Distribution System
 
-\<p align="center">
-&#x20; \<strong>A smart, automated lead management platform that distributes customer enquiries fairly among service providers.\</strong>
-\</p>
+<p align="center">
+&#x20; <strong>A smart, automated lead management platform that distributes customer enquiries fairly among service providers.</strong>
+</p>
 
 
-\<p align="center">
-&#x20; \<a href="[https://prowider-rouge.vercel.app/](https://prowider-rouge.vercel.app/)">\<strong>🌐 Live Demo
-\</strong>\</a>
-&#x20; \&nbsp; • \&nbsp;
-&#x20; \<a href="[https://github.com/Phantom-dcode/prowider](https://github.com/Phantom-dcode/prowider)">\<strong>💻 GitHub Repository\</strong>\</a>
-\</p>
+<p align="center">
+&#x20; <a href="https://prowider-rouge.vercel.app/"><strong>🌐 Live Demo
+</strong></a>
+&#x20; &nbsp; • &nbsp;
+&#x20; <a href="https://github.com/Phantom-dcode/prowider"><strong>💻 GitHub Repository</strong></a>
+</p>
 
-\<p align="center">
-&#x20; ![Next.js]\([https://img.shields.io/badge/Next.js-16-black?logo=next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js))
-&#x20; ![TypeScript]\([https://img.shields.io/badge/TypeScript-Blue?logo=typescript&logoColor=white](https://img.shields.io/badge/TypeScript-Blue?logo=typescript\&logoColor=white))
-&#x20; ![PostgreSQL]\([https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql\&logoColor=white))
-&#x20; ![Prisma]\([https://img.shields.io/badge/Prisma-ORM-2D3748?logo=prisma](https://img.shields.io/badge/Prisma-ORM-2D3748?logo=prisma))
-&#x20; ![Tailwind CSS]\([https://img.shields.io/badge/Tailwind_CSS-Styling-06B6D4?logo=tailwindcss&logoColor=white](https://img.shields.io/badge/Tailwind_CSS-Styling-06B6D4?logo=tailwindcss\&logoColor=white))
-&#x20; ![Vercel]\([https://img.shields.io/badge/Deployed_on-Vercel-black?logo=vercel](https://img.shields.io/badge/Deployed_on-Vercel-black?logo=vercel))
-\</p>
+<p align="center">
+&#x20; ![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
+&#x20; ![TypeScript](https://img.shields.io/badge/TypeScript-Blue?logo=typescript\&logoColor=white)
+&#x20; ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql\&logoColor=white)
+&#x20; ![Prisma](https://img.shields.io/badge/Prisma-ORM-2D3748?logo=prisma)
+&#x20; ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-Styling-06B6D4?logo=tailwindcss\&logoColor=white)
+&#x20; ![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-black?logo=vercel)
+</p>
 
 ---
 
@@ -206,7 +206,7 @@ The project includes tests covering:
 
 ## 🌐 Live Deployment
 
-\<p align="center">   \<a href="[https://prowider-rouge.vercel.app/](https://prowider-rouge.vercel.app/)">     \<strong>🚀 Explore Prowider – Live Application\</strong>   \</a> \</p>
+<p align="center">   <a href="https://prowider-rouge.vercel.app/">     <strong>🚀 Explore Prowider – Live Application</strong>   </a> </p>
 
 **Deployment Platform:** Vercel
 **Database Hosting:** Neon PostgreSQL
@@ -220,6 +220,6 @@ The project includes tests covering:
 
 ---
 
-\<p align="center">
-&#x20; \<strong>Built with ❤️ to make lead distribution smarter, fairer, and more efficient.\</strong>
-\</p>
+<p align="center">
+&#x20; <strong>Built with ❤️ to make lead distribution smarter, fairer, and more efficient.</strong>
+</p>

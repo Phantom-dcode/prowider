@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/*
+ * Prowider design tokens. Every colour in the app comes from these variables.
+ * Light mode is the default. Dark mode is selected by data-theme="dark" on <html>.
+ * Components use Tailwind classes such as bg-card or text-primary, never raw hex values.
+ */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-text: var(--sidebar-text);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-soft: var(--soft);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-focus: var(--focus);
+
+  /* System font stack: no third-party font requests, so the app loads reliably and privately. */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+:root {
+  /* Business lead statuses (exact colours from the design brief, identical in both themes) */
+  --status-qualified-bg: #dcfce7;
+  --status-qualified-text: #15803d;
+  --status-new-bg: #dbeafe;
+  --status-new-text: #1d4ed8;
+  --status-converted-bg: #ffedd5;
+  --status-converted-text: #c2410c;
+
+  /* Technical allocation and notification states (distinct from business statuses) */
+  --tech-assigned-bg: #e0e7ff;
+  --tech-assigned-text: #3730a3;
+  --tech-pending-bg: #fef3c7;
+  --tech-pending-text: #92400e;
+  --tech-failed-bg: #fee2e2;
+  --tech-failed-text: #b91c1c;
+  --tech-sent-bg: #e2e8f0;
+  --tech-sent-text: #334155;
+
+  --bg: #f7f8fa;
+  --card: #ffffff;
+  --sidebar: #202b3c;
+  --sidebar-text: #e6ebf2;
+  --sidebar-muted: #94a3b8;
+  --primary: #315c8c;
+  --primary-fg: #ffffff;
+  --text: #20252b;
+  --muted: #5f6b7a;
+  --border: #e6e9ee;
+  --soft: #f1f4f8;
+  --danger: #b91c1c;
+  --success: #15803d;
+  --warning: #b45309;
+  --focus: #315c8c;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #111827;
+  --card: #182332;
+  --sidebar: #0d1520;
+  --sidebar-text: #e5e7eb;
+  --sidebar-muted: #8b98a9;
+  --primary: #7aa7d9;
+  --primary-fg: #0d1520;
+  --text: #f3f4f6;
+  --muted: #9aa5b4;
+  --border: #2b394a;
+  --soft: #1f2d3f;
+  --danger: #f87171;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --focus: #7aa7d9;
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}

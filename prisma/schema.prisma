@@ -1,0 +1,228 @@
+// Prowider – Lead Generation & Automatic Distribution System
+// Database schema. Constraints here are the last line of defence; the
+// service layer also checks them, but PostgreSQL is the source of truth.
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters", "queryCompiler"]
+  engineType      = "client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ---------- Enums ----------
+
+// Business status shown to the sales team (colour-coded in the UI).
+enum LeadBusinessStatus {
+  NEW
+  QUALIFIED
+  CONVERTED
+}
+
+// Technical allocation state. Kept separate from the business status.
+enum AllocationStatus {
+  ASSIGNED
+  PENDING_ALLOCATION
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum SubscriptionStatus {
+  PENDING
+  ACTIVE
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+// ---------- Admin authentication ----------
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  sessions     Session[]
+}
+
+model Session {
+  id          String    @id @default(cuid())
+  tokenHash   String    @unique // SHA-256 of the cookie token; the raw token is never stored
+  adminUserId String
+  adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  expiresAt   DateTime
+  createdAt   DateTime  @default(now())
+
+  @@index([expiresAt])
+}
+
+// ---------- Catalogue ----------
+
+model Service {
+  id                String              @id @default(cuid())
+  code              String              @unique // SERVICE_1, SERVICE_2, SERVICE_3
+  name              String
+  createdAt         DateTime            @default(now())
+  providerServices  ProviderService[]
+  leads             Lead[]
+  rotation          AllocationRotation?
+}
+
+model Provider {
+  id                   String              @id @default(cuid())
+  code                 String              @unique // P1 … P8, used in business rules
+  name                 String
+  contactEmail         String
+  active               Boolean             @default(true)
+  // Simulated email delivery switch: when false, notifications to this provider fail.
+  // Used by the testing panel to demonstrate notification failure and retry.
+  emailDeliveryEnabled Boolean             @default(true)
+  monthlyQuota         Int                 @default(10)
+  // Quota period this counter belongs to, formatted YYYY-MM (UTC).
+  quotaPeriod          String
+  // Leads counted against monthlyQuota in quotaPeriod. Old assignments are never deleted.
+  quotaUsed            Int                 @default(0)
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  services             ProviderService[]
+  assignments          LeadAssignment[]
+  subscriptions        Subscription[]
+  payments             Payment[]
+}
+
+model ProviderService {
+  providerId String
+  serviceId  String
+  provider   Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  service    Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([providerId, serviceId])
+}
+
+// One row per service. Its row lock serialises all allocations for that service,
+// and `cursor` persists the fair round-robin position across restarts.
+model AllocationRotation {
+  serviceId String   @id
+  service   Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  cursor    Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+// ---------- Leads ----------
+
+model Lead {
+  id              String             @id @default(cuid())
+  customerName    String
+  customerMobile  String             // normalised to 10 digits before saving
+  city            String
+  serviceId       String
+  service         Service            @relation(fields: [serviceId], references: [id])
+  description     String
+  businessStatus  LeadBusinessStatus @default(NEW)
+  allocationStatus AllocationStatus  @default(PENDING_ALLOCATION)
+  pendingReason   String?
+  allocatedAt     DateTime?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  assignments     LeadAssignment[]
+
+  // Duplicate-enquiry rule enforced by PostgreSQL:
+  // the same mobile may appear once per service, but may appear for other services.
+  // The leading column also serves lookups by mobile number.
+  @@unique([customerMobile, serviceId])
+  @@index([createdAt])
+  @@index([allocationStatus])
+}
+
+model LeadAssignment {
+  id         String        @id @default(cuid())
+  leadId     String
+  lead       Lead          @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  providerId String
+  provider   Provider      @relation(fields: [providerId], references: [id])
+  createdAt  DateTime      @default(now())
+  notification Notification?
+
+  // A provider can never receive the same lead twice.
+  @@unique([leadId, providerId])
+  @@index([providerId, createdAt])
+}
+
+// One notification per assignment. Retrying updates this row, so it cannot create duplicates.
+model Notification {
+  id           String             @id @default(cuid())
+  assignmentId String             @unique
+  assignment   LeadAssignment     @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  status       NotificationStatus @default(PENDING)
+  attempts     Int                @default(0)
+  lastError    String?
+  sentAt       DateTime?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([status])
+}
+
+// ---------- Subscriptions & payments ----------
+
+model Subscription {
+  id          String             @id @default(cuid())
+  providerId  String
+  provider    Provider           @relation(fields: [providerId], references: [id])
+  status      SubscriptionStatus @default(PENDING)
+  activatedAt DateTime?
+  createdAt   DateTime           @default(now())
+  payments    Payment[]
+
+  @@index([providerId, status])
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  reference      String        @unique // payment reference returned to the client
+  providerId     String
+  provider       Provider      @relation(fields: [providerId], references: [id])
+  subscriptionId String
+  subscription   Subscription  @relation(fields: [subscriptionId], references: [id])
+  amountPaise    Int
+  status         PaymentStatus @default(PENDING)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  events         PaymentEvent[]
+
+  @@index([status])
+}
+
+// Every verified gateway event. eventId is unique, so a replayed event cannot be processed twice.
+model PaymentEvent {
+  id         String   @id @default(cuid())
+  eventId    String   @unique // gateway's unique event identifier
+  paymentId  String
+  payment    Payment  @relation(fields: [paymentId], references: [id])
+  type       String   // payment.succeeded | payment.failed
+  payload    Json
+  receivedAt DateTime @default(now())
+
+  @@index([paymentId])
+}
+
+// Security and operations log: rejected signatures, duplicate events, retries, etc.
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  detail    Json
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

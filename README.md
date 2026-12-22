@@ -4,8 +4,10 @@
 &#x20; \<strong>A smart, automated lead management platform that distributes customer enquiries fairly among service providers.\</strong>
 \</p>
 
+
 \<p align="center">
-&#x20; \<a href="[https://prowider-rouge.vercel.app/](https://prowider-rouge.vercel.app/)">\<strong>🌐 Live Demo\</strong>\</a>
+&#x20; \<a href="[https://prowider-rouge.vercel.app/](https://prowider-rouge.vercel.app/)">\<strong>🌐 Live Demo
+\</strong>\</a>
 &#x20; \&nbsp; • \&nbsp;
 &#x20; \<a href="[https://github.com/Phantom-dcode/prowider](https://github.com/Phantom-dcode/prowider)">\<strong>💻 GitHub Repository\</strong>\</a>
 \</p>

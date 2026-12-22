@@ -1,194 +1,223 @@
-# Prowider – Lead Generation & Automatic Distribution System
+# 🚀 Prowider – Lead Generation & Automatic Distribution System
 
-Customers submit service enquiries through a public form. Each enquiry is saved in PostgreSQL and automatically assigned to exactly three eligible service providers according to fixed business rules, fair rotation and monthly quotas. Providers see their leads on a dashboard that updates automatically. Payments are confirmed through a signed webhook.
+\<p align="center">
+&#x20; \<strong>A smart, automated lead management platform that distributes customer enquiries fairly among service providers.\</strong>
+\</p>
 
-- API reference: [docs/API.md](docs/API.md)
-- How the distribution, concurrency and webhooks work: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+\<p align="center">
+&#x20; \<a href="[https://prowider-rouge.vercel.app/](https://prowider-rouge.vercel.app/)">\<strong>🌐 Live Demo\</strong>\</a>
+&#x20; \&nbsp; • \&nbsp;
+&#x20; \<a href="[https://github.com/Phantom-dcode/prowider](https://github.com/Phantom-dcode/prowider)">\<strong>💻 GitHub Repository\</strong>\</a>
+\</p>
 
-## Features
+\<p align="center">
+&#x20; ![Next.js]\([https://img.shields.io/badge/Next.js-16-black?logo=next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js))
+&#x20; ![TypeScript]\([https://img.shields.io/badge/TypeScript-Blue?logo=typescript&logoColor=white](https://img.shields.io/badge/TypeScript-Blue?logo=typescript\&logoColor=white))
+&#x20; ![PostgreSQL]\([https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql\&logoColor=white))
+&#x20; ![Prisma]\([https://img.shields.io/badge/Prisma-ORM-2D3748?logo=prisma](https://img.shields.io/badge/Prisma-ORM-2D3748?logo=prisma))
+&#x20; ![Tailwind CSS]\([https://img.shields.io/badge/Tailwind_CSS-Styling-06B6D4?logo=tailwindcss&logoColor=white](https://img.shields.io/badge/Tailwind_CSS-Styling-06B6D4?logo=tailwindcss\&logoColor=white))
+&#x20; ![Vercel]\([https://img.shields.io/badge/Deployed_on-Vercel-black?logo=vercel](https://img.shields.io/badge/Deployed_on-Vercel-black?logo=vercel))
+\</p>
 
-- Public enquiry form at `/request-service`, with validation and duplicate prevention in PostgreSQL.
-- Automatic distribution to three providers per lead, with mandatory providers, persistent fair rotation and quota enforcement.
-- Leads that cannot be fully allocated are kept as `PENDING_ALLOCATION` with a reason, and can be retried.
-- Provider dashboard at `/dashboard` with search, service and provider filters, pagination and auto-refresh.
-- Subscription and signed payment webhook (HMAC-SHA256), idempotent, with full event history.
-- Notification failures are recorded and retried without creating duplicate assignments.
-- Protected testing panel at `/test-tools`: 1, 10 and 20 simultaneous leads, payment simulations, provider controls, retries.
-- Light and dark themes, light by default.
+---
 
-## Technology stack
+## 🌟 Overview
 
-| Area | Choice |
-|---|---|
-| Framework | Next.js 15 (App Router, Route Handlers), React 19, TypeScript |
-| Styling | Tailwind CSS v4, Lucide icons, theme tokens in `src/app/globals.css` |
-| Database | PostgreSQL 16 (Neon for production), Prisma 6 with the `pg` driver adapter |
-| Validation | Zod |
-| Auth | Admin accounts, bcryptjs password hashes, database-backed sessions in HTTP-only cookies |
-| Tests | Vitest against a real PostgreSQL test database |
+**Prowider** is a full-stack lead generation and automatic distribution platform designed to simplify how customer enquiries are collected, managed, and assigned to service providers.
 
-## Project structure
+Customers can submit service requests through a public enquiry form without creating an account. The system automatically distributes each eligible lead to the appropriate providers based on predefined business rules, provider availability, monthly quotas, and fair rotation.
 
+The platform also provides a centralized dashboard to monitor leads, provider assignments, and distribution activity.
+
+## ✨ Key Features
+
+- **Public Enquiry Form** – Customers can submit service requests without registration.
+- **Automated Lead Distribution** – Automatically assigns leads to the required providers.
+- **Fair Rotation System** – Distributes leads fairly across eligible providers.
+- **Mandatory Provider Rules** – Supports predefined mandatory provider assignments.
+- **Monthly Lead Quotas** – Prevents providers from exceeding their allocation limits.
+- **Provider Availability** – Excludes inactive providers from new assignments.
+- **Duplicate Prevention** – Prevents duplicate enquiries for the same mobile number and service.
+- **Centralized Dashboard** – Monitor leads, providers, and assignments.
+- **Payment Webhook Handling** – Includes secure webhook verification and idempotency handling.
+- **Notification Handling** – Supports notification failure handling and retries.
+- **Testing Utilities** – Includes protected test tools for validating system behaviour.
+- **Database Persistence** – Stores application data in PostgreSQL.
+
+## 🧠 Lead Distribution Logic
+
+Prowider follows predefined distribution rules to ensure fair and controlled lead allocation.
+
+| Service   | Distribution Rules                                             |
+| --------- | -------------------------------------------------------------- |
+| Service 1 | P1 (Mandatory) + 2 providers from P2, P3, P4                   |
+| Service 2 | P5 (Mandatory) + 2 providers from P6, P7, P8                   |
+| Service 3 | P1 and P4 (Mandatory) + 1 provider from P2, P3, P5, P6, P7, P8 |
+
+**Distribution principles:**
+
+- Exactly 3 providers per successful allocation.
+- Mandatory providers must be included.
+- Inactive providers are excluded.
+- Monthly quota limits are respected.
+- Fair rotation is maintained across eligible providers.
+- Allocation remains pending if all required assignments cannot be completed.
+
+## 🛠️ Tech Stack
+
+| Category         | Technologies               |
+| ---------------- | -------------------------- |
+| Frontend         | Next.js, React, TypeScript |
+| Styling          | Tailwind CSS               |
+| Backend          | Next.js Server-side APIs   |
+| Database         | PostgreSQL                 |
+| ORM              | Prisma                     |
+| Validation       | Zod                        |
+| Testing          | Vitest                     |
+| Deployment       | Vercel                     |
+| Database Hosting | Neon                       |
+
+## 🏗️ System Architecture
+
+```text
+             CUSTOMER
+                 |
+                 v
+        PUBLIC ENQUIRY FORM
+                 |
+                 v
+          VALIDATION LAYER
+                 |
+                 v
+         LEAD MANAGEMENT
+                 |
+                 v
+       DISTRIBUTION ENGINE
+                 |
+        +--------+--------+
+        |        |        |
+        v        v        v
+      P1-P4    P5-P8   QUOTA &
+       RULES    RULES   ROTATION
+        |        |        |
+        +--------+--------+
+                 |
+                 v
+        POSTGRESQL DATABASE
+                 |
+                 v
+       PROVIDER DASHBOARD
 ```
-prisma/
-  schema.prisma          data model (constraints and indexes)
-  seed.ts, seed-core.ts  idempotent seed: services, providers, rotation rows, admin
-  migrations/0001_init   SQL migration
-src/
-  app/                   pages (/, /request-service, /login, /dashboard, /test-tools) and api/ routes
-  components/            theme, layout, ui primitives, forms, dashboard, testing
-  lib/                   prisma client, rules, validation, errors, http helpers, session, logger
-  services/              distribution, lead, notification, payment, provider, auth, test-tools
-  types/api.ts           shared API response types
-scripts/
-  migrate.ts             applies SQL migrations (and resets test databases)
-  e2e.sh                 end-to-end HTTP checks against a running server
-tests/                   Vitest suites and helpers
-docs/                    API reference and architecture notes
+
+## 📂 Project Structure
+
+```text
+prowider/
+├── prisma/
+│   └── schema.prisma
+├── scripts/
+│   ├── migrate.ts
+│   └── ...
+├── src/
+│   ├── app/
+│   ├── components/
+│   ├── lib/
+│   └── services/
+├── tests/
+├── public/
+├── package.json
+├── tsconfig.json
+└── README.md
 ```
 
-## Requirements
+## ⚙️ Getting Started
 
-- Node.js 20 or newer (tested on Node 22)
-- PostgreSQL 14 or newer. Tested on PostgreSQL 16.
+### Prerequisites
 
-## Local installation
+- Node.js
+- npm
+- PostgreSQL
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Phantom-dcode/prowider.git
+cd prowider
+```
+
+### 2. Install dependencies
 
 ```bash
 npm install
+```
 
-# 1. Create the databases (psql, as a superuser)
-#    CREATE DATABASE prowider;
-#    CREATE DATABASE prowider_test;
+### 3. Configure environment variables
 
-# 2. Environment: copy the example and set local values
-cp .env.example .env
-#   DATABASE_URL=postgresql://postgres:postgres@localhost:5432/prowider?schema=public
-#   DIRECT_URL=  (same value locally)
-#   WEBHOOK_SECRET=<32+ random characters>
-#   SESSION_SECRET=<32+ random characters>
-#   APP_URL=http://localhost:3000
-#   ADMIN_EMAIL=admin@prowider.local
-#   ADMIN_PASSWORD=<12+ characters>
+Create a `.env` file in the project root.
 
-# 3. Database: migrations, then seed
+```env
+DATABASE_URL="your_postgresql_connection_url"
+DIRECT_URL="your_direct_database_connection_url"
+
+ADMIN_EMAIL="your_admin_email"
+ADMIN_PASSWORD="your_secure_password"
+
+SESSION_SECRET="your_session_secret"
+WEBHOOK_SECRET="your_webhook_secret"
+
+APP_URL="http://localhost:3000"
+```
+
+Use your own database credentials and secure secrets. Never commit `.env` to GitHub.
+
+### 4. Run database migrations and seed data
+
+```bash
 npm run db:migrate
 npm run db:seed
-
-# 4. Run
-npm run dev            # http://localhost:3000
 ```
 
-Log in at `/login` with `ADMIN_EMAIL` and `ADMIN_PASSWORD`. The public enquiry form at `/request-service` needs no login.
-
-### Generating secrets
+### 5. Start the development server
 
 ```bash
-openssl rand -hex 32   # use one value for WEBHOOK_SECRET, another for SESSION_SECRET
+npm run dev
 ```
 
-## Environment variables
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-| Variable | Purpose |
-|---|---|
-| `DATABASE_URL` | PostgreSQL connection used by the app |
-| `DIRECT_URL` | Non-pooled connection for migrations (Neon). Same as `DATABASE_URL` locally |
-| `WEBHOOK_SECRET` | HMAC key for payment webhooks. Never sent to the browser |
-| `SESSION_SECRET` | Reserved for signed-session support. Not yet used by the current session scheme |
-| `APP_URL` | Public base URL of the app |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Read by `npm run db:seed` to create the admin account. Not used at runtime |
+## 🧪 Testing
 
-`.env` is ignored by Git. Only `.env.example` (with empty secrets) is committed.
-
-## Database
-
-### Migrations
-
-`npm run db:migrate` applies the SQL files in `prisma/migrations/` in order. Each file runs once, inside a transaction, and is recorded in `_app_migrations`.
-
-Note: the build environment used for this project could not download Prisma's native migration engine. The migration is therefore plain SQL, and the runner applies it directly. On a normal machine you can use `npx prisma migrate deploy`, which reads the same folder.
-
-### Seeding
-
-`npm run db:seed` creates three services, eight providers (P1–P8, each with a quota of 10 and active by default), the provider-to-service mapping, one rotation row per service, and the admin account. It uses upserts, so running it again changes nothing.
-
-### Resetting a test database
+Run the test suite:
 
 ```bash
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/prowider_test npm run db:reset:test
-```
-
-The reset refuses to run on any database whose name does not end in `_test`.
-
-## Development commands
-
-| Command | Action |
-|---|---|
-| `npm run dev` | Development server |
-| `npm run db:migrate` | Apply pending migrations |
-| `npm run db:seed` | Seed (safe to repeat) |
-| `npm run db:reset:test` | Empty the test database (name must end in `_test`) |
-| `npm test` | Run the Vitest suite against `prowider_test` |
-| `npx tsc --noEmit` | Type-check |
-| `npm run lint` | ESLint |
-
-## Testing
-
-```bash
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/prowider_test npm run db:migrate
 npm test
 ```
 
-The Vitest configuration sets the test database URL explicitly, so tests never touch the development database. The suite has 42 tests across five files:
+The project includes tests covering:
 
-- `lead.test.ts`: validation, mobile normalisation, duplicate rule, simultaneous duplicates
-- `distribution.test.ts`: the three service rules, persistent rotation across a fresh client, inactive providers, quota exhaustion with rollback, retry, quota ceiling, 20 simultaneous enquiries with database checks
-- `payment.test.ts`: pending subscription, success, duplicate events, failure, invalid and tampered signatures, unknown reference, malformed payload
-- `notification.test.ts`: failure without losing the lead, retry without new assignments
-- `auth.test.ts`: hashing, wrong credentials, token storage, logout, expiry, access checks
+- Lead distribution rules
+- Provider rotation and quotas
+- Duplicate enquiry prevention
+- Payment processing
+- Authentication
+- Notification handling
 
-HTTP-level checks run against a live production server:
+## 🌐 Live Deployment
 
-```bash
-npm run build && npm start &      # in another terminal
-bash scripts/e2e.sh                 # resets the DEV database first, then runs 57 checks
-```
+\<p align="center">   \<a href="[https://prowider-rouge.vercel.app/](https://prowider-rouge.vercel.app/)">     \<strong>🚀 Explore Prowider – Live Application\</strong>   \</a> \</p>
 
-## Production build
+**Deployment Platform:** Vercel
+**Database Hosting:** Neon PostgreSQL
 
-```bash
-npm run build
-npm start
-```
+## 👨‍💻 Author
 
-## Deployment
+**Logesh Kumar**
 
-Target: Vercel for the app and Neon for PostgreSQL. These steps need your accounts.
+- GitHub: [@Phantom-dcode](https://github.com/Phantom-dcode)
+- LinkedIn: [Connect on LinkedIn](https://www.linkedin.com/in/logesh-kumar-7a2a2535b/)
 
-1. **Create the database.** In Neon, create a project and copy two connection strings: the pooled one for `DATABASE_URL` and the direct one for `DIRECT_URL`.
-2. **Push the code** to GitHub.
-3. **Import the repository in Vercel.** Framework preset: Next.js. Build command: `npm run build`.
-4. **Set environment variables** in Vercel (Production): `DATABASE_URL`, `DIRECT_URL`, `WEBHOOK_SECRET`, `SESSION_SECRET`, `APP_URL` (the Vercel URL), `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
-5. **Initialise the database once** from your machine, pointing at Neon:
-   ```bash
-   DATABASE_URL="<neon direct url>" DIRECT_URL="<neon direct url>" npx prisma migrate deploy
-   DATABASE_URL="<neon direct url>" ADMIN_EMAIL=... ADMIN_PASSWORD=... npm run db:seed
-   ```
-   Use `npm run db:migrate` instead if you prefer the bundled runner.
-6. **Deploy**, then check `/login`, submit an enquiry, and open `/dashboard`.
+---
 
-Real-time updates use polling, which works on Vercel's serverless runtime without extra configuration.
-
-## Demo login
-
-After seeding locally: email `admin@prowider.local`, password as set in `ADMIN_PASSWORD`. Change it before any shared deployment.
-
-## Known limitations
-
-- Notifications are simulated. No real email is sent.
-- Dashboards refresh by polling every 5 seconds, not by push.
-- There are no provider logins. All dashboards use the single admin account.
-- Login is not rate-limited.
-- `SESSION_SECRET` is reserved and not yet used.
-- The UI was checked by compiling and by server-rendered HTML, not in a real browser.
-- Quota periods are calendar months in UTC.
+\<p align="center">
+&#x20; \<strong>Built with ❤️ to make lead distribution smarter, fairer, and more efficient.\</strong>
+\</p>
